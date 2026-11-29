@@ -150,10 +150,9 @@
     text-align: left;
 }
 
-/* Input: fondo blanco, borde rojo, texto negro */
 .field input {
     padding: 11px 12px;
-    border: 1.5px solid var(--red-600);
+    border: 1px solid #cbd5e1;
     border-radius: 8px;
     font-size: 14px;
     background: #fff;
@@ -161,16 +160,17 @@
     font-weight: 700;
 }
 
-/* Texto de ejemplo: gris claro y sin negritas */
 .field input::placeholder {
     color: #9ca3af;
     font-weight: 400;
     opacity: 1;
 }
 
+/* Rojo solo en el campo que se está usando */
 .field input:focus {
-    outline: 2px solid var(--red-600);
-    outline-offset: 1px;
+    outline: none;
+    border-color: var(--red-600);
+    box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.15);
 }
 
 .field input.is-invalid {
