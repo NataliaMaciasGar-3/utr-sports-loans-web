@@ -109,18 +109,14 @@
     text-align: center;
 }
 
-.suggestions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 4px;
-}
+/* Texto de ayuda "Máx. N" sin mayúsculas */
+.field__hint { text-transform: none; letter-spacing: 0; }
 
-.chip--small {
-    padding: 5px 10px;
-    font-size: 12px;
-    font-weight: 500;
-}
+/* La opción "Selecciona una opción" se ve gris, igual que un placeholder */
+.form-modal .field select:required:invalid { color: #94a3b8; }
+.form-modal .field select option { color: #0f172a; }
+
+.stepper button:hover { background: #f1f5f9; border-color: #94a3b8; }
 
 .check {
     display: flex;
