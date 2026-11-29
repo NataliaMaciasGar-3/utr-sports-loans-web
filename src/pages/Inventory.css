@@ -108,7 +108,7 @@
 .search {
     min-width: 240px;
     padding: 9px 12px;
-    border: 1.5px solid var(--red-600);
+    border: 1px solid #cbd5e1;
     border-radius: 8px;
     background: #fff;
     color: #000;
@@ -119,6 +119,13 @@
 .search::placeholder {
     color: #9ca3af;
     font-weight: 400;
+    opacity: 1;
+}
+
+.search:focus {
+    outline: none;
+    border-color: var(--red-600);
+    box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.15);
 }
 
 /* Grilla de tarjetas */
