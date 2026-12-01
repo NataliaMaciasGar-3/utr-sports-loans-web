@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import AuthLayout from "../components/AuthLayout";
+import { removeSpaces } from "../utils/text";
 
 export default function Login() {
     const { user, login } = useAuth();
@@ -16,8 +17,9 @@ export default function Login() {
     if (user) return <Navigate to="/inventory" replace />;
 
     const handleChange = (e) => {
-        setForm({ ...form, [e.target.name]: e.target.value });
-        setFieldErrors({ ...fieldErrors, [e.target.name]: "" });
+        const { name, value } = e.target;
+        setForm({ ...form, [name]: name === "email" ? removeSpaces(value) : value });
+        setFieldErrors({ ...fieldErrors, [name]: "" });
     };
 
     const handleSubmit = async (e) => {
@@ -26,7 +28,7 @@ export default function Login() {
         setFieldErrors({});
         setLoading(true);
         try {
-            await login(form.email.trim(), form.password);
+            await login(form.email.trim(), form.password.trim());
             navigate("/inventory", { replace: true });
         } catch (err) {
             // 400: errores por campo

@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { register } from "../services/authService";
 import AuthLayout from "../components/AuthLayout";
+import { cleanName, removeSpaces } from "../utils/text";
 
 const INITIAL = { nombre: "", matricula: "", email: "", password: "" };
 
@@ -18,8 +19,12 @@ export default function Register() {
     if (user) return <Navigate to="/inventory" replace />;
 
     const handleChange = (e) => {
-        setForm({ ...form, [e.target.name]: e.target.value });
-        setFieldErrors({ ...fieldErrors, [e.target.name]: "" });
+        const { name, value } = e.target;
+        let next = value;
+        if (name === "email" || name === "matricula") next = removeSpaces(value);
+        if (name === "nombre") next = value.replace(/^\s+/, "").replace(/\s{2,}/g, " ");
+        setForm({ ...form, [name]: next });
+        setFieldErrors({ ...fieldErrors, [name]: "" });
     };
 
     const handleSubmit = async (e) => {
@@ -32,9 +37,9 @@ export default function Register() {
                 nombre: form.nombre.trim(),
                 matricula: form.matricula.trim(),
                 email: form.email.trim(),
-                password: form.password,
+                password: form.password.trim(),
             });
-            await login(form.email.trim(), form.password);
+            await login(form.email.trim(), form.password.trim());
             navigate("/inventory", { replace: true });
         } catch (err) {
             if (err.errors?.length) {
