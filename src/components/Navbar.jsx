@@ -16,9 +16,18 @@ export default function Navbar() {
                 </div>
 
                 <nav className="navbar__links">
-                    <NavLink to="/inventory" className={linkClass}>Inventario</NavLink>
-                    <NavLink to="/loans" className={linkClass}>Mis préstamos</NavLink>
-                    {isAdmin && <NavLink to="/admin" className={linkClass}>Admin</NavLink>}
+                    {isAdmin ? (
+                        <>
+                            <NavLink to="/admin/inventory" className={linkClass}>Inventario</NavLink>
+                            <NavLink to="/admin/returns" className={linkClass}>Devoluciones</NavLink>
+                            <NavLink to="/admin/users" className={linkClass}>Usuarios</NavLink>
+                        </>
+                    ) : (
+                        <>
+                            <NavLink to="/inventory" className={linkClass}>Inventario</NavLink>
+                            <NavLink to="/loans" className={linkClass}>Mis préstamos</NavLink>
+                        </>
+                    )}
                 </nav>
 
                 <div className="navbar__user">
