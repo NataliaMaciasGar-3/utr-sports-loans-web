@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { getItems, getSports } from "../../services/itemsService";
 import ItemFormModal from "./ItemFormModal";
+import { normalize } from "../../utils/text";
 
 const STATUS_CLASS = { NUEVO: "badge--new", BUENO: "badge--good", DESGASTADO: "badge--worn" };
 
@@ -12,6 +13,7 @@ export default function AdminInventory() {
     const [reloadKey, setReloadKey] = useState(0);
     const [modal, setModal] = useState(null); // null | { item: null } (crear) | { item } (editar)
     const [notice, setNotice] = useState("");
+    const [search, setSearch] = useState("");
 
     useEffect(() => {
         getSports().then(setSports).catch(() => setSports([]));
@@ -56,13 +58,38 @@ export default function AdminInventory() {
         setReloadKey((k) => k + 1);
     };
 
+    const visibleItems = useMemo(() => {
+        const term = normalize(search.trim());
+        if (!term) return items;
+        return items.filter((i) =>
+            normalize(`${i.codigo} ${i.nombre} ${i.deporte} ${i.estadoFisico}`).includes(term)
+        );
+    }, [items, search]);
+
+    const handleSearchChange = (e) => setSearch(e.target.value);
+    const handleClearSearch = () => setSearch("");
+
     return (
         <>
+            <div className="admin-filters">
+                <input
+                    className="search"
+                    type="search"
+                    placeholder="Buscar por código, nombre o deporte"
+                    value={search}
+                    onChange={handleSearchChange}
+                />
+                <button className="btn-primary btn-primary--inline" onClick={handleNew}>+ Nuevo ítem</button>
+            </div>
+
             <div className="admin-bar">
                 <span className="admin-bar__count">
-                    Total de artículos registrados: <strong>{loading ? "…" : items.length}</strong>
+                    {search.trim() ? (
+                        <>Mostrando <strong>{visibleItems.length}</strong> de {items.length} artículos</>
+                    ) : (
+                        <>Total de artículos registrados: <strong>{loading ? "…" : items.length}</strong></>
+                    )}
                 </span>
-                <button className="btn-primary btn-primary--inline" onClick={handleNew}>+ Nuevo ítem</button>
             </div>
 
             {notice && <div className="toast" role="status">✓ {notice}</div>}
@@ -84,7 +111,18 @@ export default function AdminInventory() {
                 </div>
             )}
 
-            {!loading && !error && items.length > 0 && (
+            {!loading && !error && items.length > 0 && visibleItems.length === 0 && (
+                <div className="state">
+                    <img src="/public/compass-status-icon.png" alt="Compass" className="state__image" />
+                    <h2>No hay artículos con esta búsqueda</h2>
+                    <p>Prueba con otro código, nombre o deporte.</p>
+                    <button className="btn-request btn-request--inline" onClick={handleClearSearch}>
+                        ↺ Limpiar búsqueda
+                    </button>
+                </div>
+            )}
+
+            {!loading && !error && visibleItems.length > 0 && (
                 <div className="table-wrap">
                     <table className="table">
                         <thead>
@@ -98,7 +136,7 @@ export default function AdminInventory() {
                             </tr>
                         </thead>
                         <tbody>
-                            {items.map((item) => (
+                            {visibleItems.map((item) => (
                                 <tr key={item.id}>
                                     <td><span className="badge badge--code">{item.codigo}</span></td>
                                     <td><strong>{item.nombre}</strong></td>
