@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ReturnModal from "./ReturnModal";
-import  formatDate  from "../../utils/format";
+import formatDate from "../../utils/format";
+import { normalize } from "../../utils/text";
 
 const AdminReturns = ({ loans, loading, error, onReload }) => {
     const [selected, setSelected] = useState(null);
@@ -21,6 +22,19 @@ const AdminReturns = ({ loans, loading, error, onReload }) => {
         [loans]
     );
 
+    const [search, setSearch] = useState("");
+
+    const visible = useMemo(() => {
+        const term = normalize(search.trim()).replace(/^#/, "");
+        if (!term) return pending;
+        return pending.filter((l) =>
+            normalize(`${l.loanId} ${l.item} ${l.usuario} ${l.matricula} ${l.canchaOActividad}`).includes(term)
+        );
+    }, [pending, search]);
+
+    const handleSearchChange = (e) => setSearch(e.target.value);
+    const handleClearSearch = () => setSearch("");
+
     const handleSelect = (loan) => setSelected(loan);
     const handleCloseModal = (refresh) => {
         setSelected(null);
@@ -34,11 +48,24 @@ const AdminReturns = ({ loans, loading, error, onReload }) => {
 
     return (
         <>
-            <div className="admin-bar">
-                <span className="admin-bar__count">
-                    Préstamos pendientes de devolución: <strong>{loading ? "…" : pending.length}</strong>
-                </span>
-            </div>
+            {!loading && !error && pending.length > 0 && (
+                <div className="admin-filters">
+                    <input
+                        className="search"
+                        type="search"
+                        placeholder="Buscar por folio, material, solicitante o matrícula"
+                        value={search}
+                        onChange={handleSearchChange}
+                    />
+                </div>
+            )}
+            <span className="admin-bar__count">
+                {search.trim() ? (
+                    <>Mostrando <strong>{visible.length}</strong> de {pending.length} pendientes</>
+                ) : (
+                    <>Préstamos pendientes de devolución: <strong>{loading ? "…" : pending.length}</strong></>
+                )}
+            </span>
 
             {notice && <div className="toast" role="status">✓ {notice}</div>}
 
@@ -59,7 +86,18 @@ const AdminReturns = ({ loans, loading, error, onReload }) => {
                 </div>
             )}
 
-            {!loading && !error && pending.length > 0 && (
+            {!loading && !error && pending.length > 0 && visible.length === 0 && (
+                <div className="state">
+                    <img src="/public/compass-status-icon.png" alt="Compass" className="state__image" />
+                    <h2>No hay préstamos con esta búsqueda</h2>
+                    <p>Prueba con otro folio, material o solicitante.</p>
+                    <button className="btn-request btn-request--inline" onClick={handleClearSearch}>
+                        ↺ Limpiar búsqueda
+                    </button>
+                </div>
+            )}
+
+            {!loading && !error && visible.length > 0 && (
                 <div className="table-wrap">
                     <table className="table">
                         <thead>
@@ -73,7 +111,7 @@ const AdminReturns = ({ loans, loading, error, onReload }) => {
                             </tr>
                         </thead>
                         <tbody>
-                            {pending.map((loan) => (
+                            {visible.map((loan) => (
                                 <tr key={loan.loanId}>
                                     <td><span className="badge badge--code">#{loan.loanId}</span></td>
                                     <td><strong>{loan.cantidad}x {loan.item}</strong></td>
