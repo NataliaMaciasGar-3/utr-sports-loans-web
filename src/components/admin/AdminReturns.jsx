@@ -1,11 +1,39 @@
 import { useEffect, useMemo, useState } from "react";
+import * as loansService from "../../services/loansService";
 import ReturnModal from "./ReturnModal";
 import formatDate from "../../utils/format";
 import { normalize } from "../../utils/text";
 
-const AdminReturns = ({ loans, loading, error, onReload }) => {
+const AdminReturns = () => {
+    const [loans, setLoans] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [reloadKey, setReloadKey] = useState(0);
+    const [search, setSearch] = useState("");
     const [selected, setSelected] = useState(null);
     const [notice, setNotice] = useState("");
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const loadLoans = async () => {
+            setLoading(true);
+            setError("");
+            try {
+                const data = await loansService.getLoans();
+                if (!cancelled) setLoans(data);
+            } catch (err) {
+                if (!cancelled) setError(err.message);
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        };
+
+        loadLoans();
+        return () => {
+            cancelled = true;
+        };
+    }, [reloadKey]);
 
     // El aviso de éxito desaparece solo
     useEffect(() => {
@@ -22,8 +50,6 @@ const AdminReturns = ({ loans, loading, error, onReload }) => {
         [loans]
     );
 
-    const [search, setSearch] = useState("");
-
     const visible = useMemo(() => {
         const term = normalize(search.trim()).replace(/^#/, "");
         if (!term) return pending;
@@ -34,16 +60,16 @@ const AdminReturns = ({ loans, loading, error, onReload }) => {
 
     const handleSearchChange = (e) => setSearch(e.target.value);
     const handleClearSearch = () => setSearch("");
-
+    const handleReload = () => setReloadKey((k) => k + 1);
     const handleSelect = (loan) => setSelected(loan);
     const handleCloseModal = (refresh) => {
         setSelected(null);
-        if (refresh) onReload();
+        if (refresh) handleReload();
     };
     const handleReturned = (message) => {
         setSelected(null);
         setNotice(message);
-        onReload();
+        handleReload();
     };
 
     return (
@@ -59,13 +85,16 @@ const AdminReturns = ({ loans, loading, error, onReload }) => {
                     />
                 </div>
             )}
-            <span className="admin-bar__count">
-                {search.trim() ? (
-                    <>Mostrando <strong>{visible.length}</strong> de {pending.length} pendientes</>
-                ) : (
-                    <>Préstamos pendientes de devolución: <strong>{loading ? "…" : pending.length}</strong></>
-                )}
-            </span>
+
+            <div className="admin-bar">
+                <span className="admin-bar__count">
+                    {search.trim() ? (
+                        <>Mostrando <strong>{visible.length}</strong> de {pending.length} pendientes</>
+                    ) : (
+                        <>Préstamos pendientes de devolución: <strong>{loading ? "…" : pending.length}</strong></>
+                    )}
+                </span>
+            </div>
 
             {notice && <div className="toast" role="status">✓ {notice}</div>}
 
@@ -75,7 +104,7 @@ const AdminReturns = ({ loans, loading, error, onReload }) => {
                 <div className="state state--error">
                     <h2>No pudimos cargar los préstamos</h2>
                     <p>{error}</p>
-                    <button className="btn-request btn-request--inline" onClick={onReload}>Reintentar</button>
+                    <button className="btn-request btn-request--inline" onClick={handleReload}>Reintentar</button>
                 </div>
             )}
 

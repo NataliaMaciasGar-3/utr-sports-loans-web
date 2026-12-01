@@ -1,9 +1,12 @@
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { homePath } from "../utils/roles";
 import StatusPage from "../components/StatusPage";
 
 export default function Forbidden() {
     const navigate = useNavigate();
-    const handleGoHome = () => navigate("/inventory", { replace: true });
+    const { user } = useAuth();
+    const handleGoHome = () => navigate(homePath(user), { replace: true });
 
     return (
         <StatusPage
